@@ -175,11 +175,37 @@ pub fn localize_manifest(manifest: &mut Value) {
         }
     }
 
+    let groups = table.get("groups");
     let overrides = table.get("params");
     let Some(list) = manifest.get_mut("params").and_then(|v| v.as_array_mut()) else {
         return;
     };
     for param in list.iter_mut() {
+        if let Some(group_path) = param
+            .get("group")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+        {
+            let localized = groups
+                .and_then(|gm| gm.get(&group_path))
+                .and_then(|v| pick(v, params))
+                .map(str::to_owned)
+                .unwrap_or_else(|| {
+                    group_path
+                        .split('/')
+                        .map(|seg| {
+                            groups
+                                .and_then(|gm| gm.get(seg))
+                                .and_then(|v| pick(v, params))
+                                .unwrap_or(seg)
+                        })
+                        .collect::<Vec<_>>()
+                        .join("/")
+                });
+            param["group"] = Value::String(localized);
+        }
+
         let Some(id) = param.get("id").and_then(|v| v.as_str()).map(str::to_owned) else {
             continue;
         };

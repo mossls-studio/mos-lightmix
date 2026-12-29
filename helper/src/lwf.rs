@@ -11,28 +11,30 @@ use crate::blur;
 
 /// Indices into the flattened parameter array (declaration order in [`manifest`]).
 /// A slider / angle / checkbox / popup / layer takes one value, a point two, a colour four.
-pub const I_RENDER: usize = 0;
-pub const I_BACKGROUND: usize = 1;
-pub const I_BACKGROUND_COLOR: usize = 2; // four values: r, g, b, a
-pub const I_BACKGROUND_BLUR: usize = 6;
-pub const I_SCALE_BACKGROUND: usize = 7;
-pub const I_SIZE: usize = 8;
+pub const I_BACKGROUND: usize = 0;
+pub const I_BACKGROUND_COLOR: usize = 1; // four values: r, g, b, a
+pub const I_BACKGROUND_BLUR: usize = 5;
+pub const I_SCALE_BACKGROUND: usize = 6;
+pub const I_SIZE: usize = 7;
+pub const I_BRIGHTNESS: usize = 8;
 pub const I_BLEND_MODE: usize = 9;
-pub const I_BRIGHTNESS: usize = 10;
-pub const I_SHOW_MASK: usize = 11;
-pub const I_MASK_STYLE: usize = 12;
+pub const I_SHOW_MASK: usize = 10;
+pub const I_MASK_STYLE: usize = 11;
 /// Point: two floats, x and y in buffer pixels.
-pub const I_MASK_CENTER: usize = 13;
-pub const I_MASK_WIDTH: usize = 15;
-pub const I_MASK_ANGLE: usize = 16;
-pub const I_MASK_LAYER: usize = 17;
-pub const I_MASK_CHANNEL: usize = 18;
-pub const I_MASK_INVERT: usize = 19;
+pub const I_MASK_CENTER: usize = 12;
+pub const I_MASK_WIDTH: usize = 14;
+pub const I_MASK_ANGLE: usize = 15;
+pub const I_MASK_LAYER: usize = 16;
+pub const I_MASK_CHANNEL: usize = 17;
+pub const I_MASK_INVERT: usize = 18;
+pub const I_RENDER: usize = 19;
 pub const I_USE_GPU: usize = 20;
 
+#[allow(dead_code)]
 pub const RENDER_COMPOSITE: i32 = 0;
 pub const RENDER_WRAP: i32 = 1;
 
+#[allow(dead_code)]
 pub const BLEND_SOFT_LIGHT: i32 = 0;
 pub const BLEND_OVERLAY: i32 = 1;
 pub const BLEND_ADD: i32 = 2;
@@ -40,6 +42,7 @@ pub const BLEND_MULTIPLY: i32 = 3;
 pub const BLEND_SCREEN: i32 = 4;
 pub const BLEND_COLOR: i32 = 5;
 
+#[allow(dead_code)]
 pub const MASK_GRADIENT: i32 = 0;
 pub const MASK_LAYER: i32 = 1;
 
@@ -54,23 +57,23 @@ pub fn manifest() -> serde_json::Value {
         "author": "MOSSLS",
         "description": "让背景的光绕过抠像主体的边缘包裹进来，模拟镜头背光衍射。",
         "params": [
-            {"id": "render", "name": "渲染", "type": "popup", "options": ["合成", "仅光晕"], "default": 0},
-            {"id": "background", "name": "背景", "type": "layer"},
-            {"id": "backgroundColor", "name": "背景色", "type": "color", "default": [1.0, 0.88, 0.74, 1.0]},
-            {"id": "backgroundBlur", "name": "背景模糊", "type": "slider", "default": 0, "min": 0, "max": 200, "sliderMax": 40, "decimals": 2},
-            {"id": "scaleBackground", "name": "缩放背景", "type": "checkbox", "default": true},
-            {"id": "size", "name": "尺寸", "type": "slider", "default": 24, "min": 0, "max": 500, "sliderMax": 80, "decimals": 2},
-            {"id": "blendMode", "name": "混合模式", "type": "popup", "options": ["柔光", "叠加", "相加", "正片叠底", "滤色", "颜色"], "default": 4},
-            {"id": "brightness", "name": "亮度", "type": "slider", "default": 100, "min": 0, "max": 200, "sliderMax": 200, "decimals": 1},
-            {"id": "showMask", "name": "显示遮罩", "type": "checkbox", "default": false},
-            {"id": "maskStyle", "name": "遮罩样式", "type": "popup", "options": ["渐变", "图层"], "default": 0},
-            {"id": "maskCenter", "name": "中心点", "type": "point", "default": [0.5, 0.5]},
-            {"id": "maskWidth", "name": "宽度", "type": "slider", "default": 120, "min": 0, "max": 400, "sliderMax": 200, "decimals": 1},
-            {"id": "maskAngle", "name": "角度", "type": "angle", "default": 0},
-            {"id": "maskLayer", "name": "遮罩输入", "type": "layer"},
-            {"id": "maskChannel", "name": "遮罩通道", "type": "popup", "options": ["亮度", "Alpha"], "default": 0},
-            {"id": "maskInvert", "name": "反转遮罩", "type": "checkbox", "default": false},
-            {"id": "useGpu", "name": "使用 GPU", "type": "checkbox", "default": false}
+            {"id": "background", "name": "背景", "type": "layer", "group": "背景"},
+            {"id": "backgroundColor", "name": "背景色", "type": "color", "default": [1.0, 0.88, 0.74, 1.0], "group": "背景"},
+            {"id": "backgroundBlur", "name": "背景模糊", "type": "slider", "default": 0, "min": 0, "max": 200, "sliderMax": 40, "decimals": 2, "group": "背景"},
+            {"id": "scaleBackground", "name": "缩放背景", "type": "checkbox", "default": true, "group": "背景"},
+            {"id": "size", "name": "尺寸", "type": "slider", "default": 24, "min": 0, "max": 500, "sliderMax": 80, "decimals": 2, "group": "环境光包裹"},
+            {"id": "brightness", "name": "亮度", "type": "slider", "default": 100, "min": 0, "max": 200, "sliderMax": 200, "decimals": 1, "group": "环境光包裹"},
+            {"id": "blendMode", "name": "混合模式", "type": "popup", "options": ["柔光", "叠加", "相加", "正片叠底", "滤色", "颜色"], "default": 4, "group": "环境光包裹"},
+            {"id": "showMask", "name": "显示遮罩", "type": "checkbox", "default": false, "group": "遮罩"},
+            {"id": "maskStyle", "name": "遮罩样式", "type": "popup", "options": ["渐变", "图层"], "default": 0, "group": "遮罩"},
+            {"id": "maskCenter", "name": "中心点", "type": "point", "default": [0.5, 0.5], "group": "遮罩"},
+            {"id": "maskWidth", "name": "宽度", "type": "slider", "default": 120, "min": 0, "max": 400, "sliderMax": 200, "decimals": 1, "group": "遮罩"},
+            {"id": "maskAngle", "name": "角度", "type": "angle", "default": 0, "group": "遮罩"},
+            {"id": "maskLayer", "name": "遮罩输入", "type": "layer", "group": "遮罩"},
+            {"id": "maskChannel", "name": "遮罩通道", "type": "popup", "options": ["亮度", "Alpha"], "default": 0, "group": "遮罩"},
+            {"id": "maskInvert", "name": "反转遮罩", "type": "checkbox", "default": false, "group": "遮罩"},
+            {"id": "render", "name": "渲染", "type": "popup", "options": ["合成", "仅光晕"], "default": 0, "group": "输出"},
+            {"id": "useGpu", "name": "使用 GPU", "type": "checkbox", "default": false, "group": "输出"}
         ]
     })
 }
@@ -81,6 +84,7 @@ pub struct Params {
     pub background: i64,
     pub background_color: [f32; 3],
     pub background_blur: f32,
+    #[allow(dead_code)]
     pub scale_background: bool,
     pub size: f32,
     pub blend_mode: i32,
@@ -93,6 +97,7 @@ pub struct Params {
     pub mask_layer: i64,
     pub mask_channel: i32,
     pub mask_invert: bool,
+    #[allow(dead_code)]
     pub use_gpu: bool,
 }
 
@@ -440,6 +445,55 @@ fn mask_field(p: &Params, layers: &mut dyn Layers, w: usize, h: usize, layer_w: 
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[test]
+    fn manifest_groups_are_contiguous_and_flat_indices_match() {
+        let m = manifest();
+        let params = m["params"].as_array().unwrap();
+        let mut seen_groups = Vec::<String>::new();
+        let mut pos = HashMap::<String, usize>::new();
+        let mut offset = 0usize;
+        for p in params {
+            let id = p["id"].as_str().unwrap().to_string();
+            let grp = p["group"].as_str().expect("every param has group").to_string();
+            if seen_groups.last().map(String::as_str) != Some(grp.as_str()) {
+                assert!(!seen_groups.contains(&grp), "split group: {grp}");
+                seen_groups.push(grp);
+            }
+            pos.insert(id, offset);
+            match p["type"].as_str().unwrap() {
+                "point" => offset += 2,
+                "color" => offset += 4,
+                "text" | "hidden" | "customui" => {}
+                _ => offset += 1,
+            }
+        }
+        assert_eq!(offset, 21);
+        assert_eq!(seen_groups, vec!["背景", "环境光包裹", "遮罩", "输出"]);
+        assert_eq!(pos["background"], I_BACKGROUND);
+        assert_eq!(pos["backgroundColor"], I_BACKGROUND_COLOR);
+        assert_eq!(pos["backgroundBlur"], I_BACKGROUND_BLUR);
+        assert_eq!(pos["scaleBackground"], I_SCALE_BACKGROUND);
+        assert_eq!(pos["size"], I_SIZE);
+        assert_eq!(pos["brightness"], I_BRIGHTNESS);
+        assert_eq!(pos["blendMode"], I_BLEND_MODE);
+        assert_eq!(pos["showMask"], I_SHOW_MASK);
+        assert_eq!(pos["maskStyle"], I_MASK_STYLE);
+        assert_eq!(pos["maskCenter"], I_MASK_CENTER);
+        assert_eq!(pos["maskWidth"], I_MASK_WIDTH);
+        assert_eq!(pos["maskAngle"], I_MASK_ANGLE);
+        assert_eq!(pos["maskLayer"], I_MASK_LAYER);
+        assert_eq!(pos["maskChannel"], I_MASK_CHANNEL);
+        assert_eq!(pos["maskInvert"], I_MASK_INVERT);
+        assert_eq!(pos["render"], I_RENDER);
+        assert_eq!(pos["useGpu"], I_USE_GPU);
+    }
 }
 
 

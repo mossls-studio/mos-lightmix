@@ -2,3 +2,7 @@ helper/target/
 EffectCraft Auto-Save/
 suko/
 *.log
+
+# Ignore local Linux helper binaries
+dist/effectcraft-helper-*
+!dist/effectcraft-helper-*.exe

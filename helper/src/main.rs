@@ -41,6 +41,7 @@ fn one() -> f64 {
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
+#[allow(dead_code)]
 enum Req {
     Hello {
         version: u32,
@@ -452,6 +453,7 @@ fn dump_pam(path: &std::path::Path, w: usize, h: usize, px: &[f32]) {
     let _ = std::fs::write(path, out);
 }
 
+#[allow(dead_code)]
 trait UnwrapReq {
     fn ok(self) -> Option<Req>;
 }
